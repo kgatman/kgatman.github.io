@@ -206,6 +206,57 @@
     },
     exit:     { hidden: true, run: function () { return "<p>There's no escape. Type <span class=\"orange\">contact</span> to reach me instead.</p>"; } },
 
+    /* ----- System info (hidden from help) ----- */
+    uname: {
+      hidden: true,
+      run: function (args) {
+        // Kernel build date is "now", in uname's format: "Fri Nov  6 02:38:04 UTC 2026"
+        var d = new Date();
+        var days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+        var months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+        var pad = function (n) { return (n < 10 ? "0" : "") + n; };
+        var date = days[d.getUTCDay()] + " " + months[d.getUTCMonth()] + " " +
+          (d.getUTCDate() < 10 ? " " : "") + d.getUTCDate() + " " +
+          pad(d.getUTCHours()) + ":" + pad(d.getUTCMinutes()) + ":" + pad(d.getUTCSeconds()) +
+          " UTC " + d.getUTCFullYear();
+        var F = {
+          s: "Linux",
+          n: "kgatman-universe",
+          r: "7.0.0-44-generic",
+          v: "#44-Ubuntu SMP PREEMPT_DYNAMIC " + date,
+          m: "x86_64",
+          o: "GNU/Linux"
+        };
+        var flags = args.join("").replace(/-/g, "");
+        if (!flags) return pre(F.s);
+        if (flags.indexOf("a") !== -1) return pre([F.s, F.n, F.r, F.v, F.m, F.o].join(" "));
+        var out = [];
+        for (var i = 0; i < flags.length; i++) {
+          if (!F[flags[i]]) return '<p class="err">uname: invalid option -- \'' + esc(flags[i]) + "'</p>";
+          out.push(F[flags[i]]);
+        }
+        return pre(out.join(" "));
+      }
+    },
+    lsb_release: {
+      hidden: true,
+      run: function (args) {
+        var F = {
+          i: "Distributor ID:\tkgatman",
+          d: "Description:\tUbuntu 26.04.1 LTS",
+          r: "Release:\t26.04",
+          c: "Codename:\tkgatman"
+        };
+        var lines = ["No LSB modules are available."];
+        var flags = args.join("").replace(/-/g, "");
+        if (flags.indexOf("a") !== -1) flags = "idrc";
+        for (var i = 0; i < flags.length; i++) {
+          if (F[flags[i]]) lines.push(F[flags[i]]);
+        }
+        return pre(lines.join("\n"));
+      }
+    },
+
     /* ----- Easter eggs (hidden from help) ----- */
     make:     { hidden: true, run: function (args) { return args.join(" ") === "me a sandwich" ? "<p>What? Make it yourself.</p>" : "<p>make: *** No targets specified and no makefile found.  Stop.</p>"; } },
     ping:     { hidden: true, run: function () { return "<p>pong</p>"; } },

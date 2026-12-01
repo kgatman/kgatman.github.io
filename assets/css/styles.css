@@ -328,3 +328,6 @@ body.dragging .terminal { box-shadow: 0 4px 10px rgb(0 0 0 / .4), 0 34px 80px rg
 .vol-icon[data-level="medium"] .a1, .vol-icon[data-level="medium"] .a2,
 .vol-icon[data-level="high"] .a1, .vol-icon[data-level="high"] .a2, .vol-icon[data-level="high"] .a3,
 .vol-icon[data-level="muted"] .mute { display: inline; }
+.term-body pre { tab-size: 8; }
+/* Long output lines wrap like a real terminal */
+.term-body pre { white-space: pre-wrap; overflow-wrap: anywhere; }
