@@ -39,6 +39,84 @@
   tick();
   setInterval(tick, 15000);
 
+  /* ---------- Drag the window by its title bar ---------- */
+  (function draggableWindow() {
+    var win = document.querySelector(".terminal");
+    var bar = win && win.querySelector(".term-bar");
+    if (!win || !bar) return;
+    var TOP_BAR = 28;          // GNOME top bar height
+    var KEEP_VISIBLE = 120;    // px of the window that must stay on screen
+    var small = window.matchMedia("(max-width: 700px)");
+    var start = null;
+
+    function clamp(left, top) {
+      var w = win.offsetWidth;
+      var maxLeft = window.innerWidth - KEEP_VISIBLE;
+      var minLeft = KEEP_VISIBLE - w;
+      var maxTop = window.innerHeight - bar.offsetHeight;
+      return {
+        left: Math.min(Math.max(left, minLeft), maxLeft),
+        top: Math.min(Math.max(top, TOP_BAR), maxTop)
+      };
+    }
+
+    // Switch from the CSS-centred layout to explicit pixel coordinates.
+    function detach() {
+      if (win.classList.contains("floating")) return;
+      var r = win.getBoundingClientRect();
+      win.style.width = r.width + "px";
+      win.style.height = r.height + "px";
+      win.style.left = r.left + "px";
+      win.style.top = r.top + "px";
+      win.classList.add("floating");
+    }
+
+    function reset() {
+      win.classList.remove("floating");
+      ["width", "height", "left", "top"].forEach(function (p) { win.style[p] = ""; });
+    }
+
+    bar.addEventListener("pointerdown", function (e) {
+      if (small.matches || e.button !== 0) return;
+      if (e.target.closest(".tb-btn, .wb")) return;
+      detach();
+      start = { x: e.clientX, y: e.clientY, left: win.offsetLeft, top: win.offsetTop };
+      bar.setPointerCapture(e.pointerId);
+      document.body.classList.add("dragging");
+      e.preventDefault();
+    });
+
+    bar.addEventListener("pointermove", function (e) {
+      if (!start) return;
+      var p = clamp(start.left + e.clientX - start.x, start.top + e.clientY - start.y);
+      win.style.left = p.left + "px";
+      win.style.top = p.top + "px";
+    });
+
+    function end(e) {
+      if (!start) return;
+      start = null;
+      document.body.classList.remove("dragging");
+      if (bar.hasPointerCapture(e.pointerId)) bar.releasePointerCapture(e.pointerId);
+    }
+    bar.addEventListener("pointerup", end);
+    bar.addEventListener("pointercancel", end);
+
+    // Double-click the title bar to put the window back in the middle.
+    bar.addEventListener("dblclick", function (e) {
+      if (!e.target.closest(".tb-btn, .wb")) reset();
+    });
+
+    // Keep a moved window on screen when the browser is resized.
+    window.addEventListener("resize", function () {
+      if (small.matches) { reset(); return; }
+      if (!win.classList.contains("floating")) return;
+      var p = clamp(win.offsetLeft, win.offsetTop);
+      win.style.left = p.left + "px";
+      win.style.top = p.top + "px";
+    });
+  })();
+
   /* ---------- Helpers ---------- */
   function esc(s) {
     return s.replace(/[&<>"']/g, function (c) {
@@ -508,7 +586,7 @@
   // Any key or click during boot skips to the end.
   function skipHandler(e) {
     if (!booting) return;
-    if (e.type === "click" && e.target.closest("a")) return;
+    if (e.type === "click" && e.target.closest("a, .term-bar, .gnome-bar")) return;
     finishBoot();
   }
   document.addEventListener("keydown", skipHandler);

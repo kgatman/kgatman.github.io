@@ -278,3 +278,11 @@ body { background: #000; }
 .tray-item:hover .pop-menu { display: flex; }
 .pm-item { padding: 8px 12px; border-radius: 8px; cursor: default; }
 .pm-item:hover { background: rgb(255 255 255 / .1); }
+
+/* ---------- Draggable window ---------- */
+.term-bar { cursor: grab; touch-action: none; }
+.term-bar .tb-btn, .term-bar .wb { cursor: default; }
+.terminal.floating { inset: auto; margin: 0; max-width: none; position: fixed; }
+body.dragging, body.dragging * { cursor: grabbing !important; user-select: none !important; }
+body.dragging .terminal { box-shadow: 0 4px 10px rgb(0 0 0 / .4), 0 34px 80px rgb(0 0 0 / .55), 0 0 0 1px rgb(0 0 0 / .4); }
+@media (max-width: 700px) { .term-bar { cursor: default; } }
