@@ -155,3 +155,126 @@ body.crt .terminal::after {
 .status-bar[hidden] { display: none; }
 .status-bar .c-inline { color: #fff; text-decoration: underline; text-decoration-color: rgb(255 255 255 / .4); text-underline-offset: 3px; }
 .status-bar .c-inline:not([data-run]) { cursor: default; text-decoration: none; }
+
+/* ============================================================
+   Ubuntu (GNOME Terminal) look
+   ============================================================ */
+:root {
+  --ub-bg: #300a24;          /* Ubuntu aubergine terminal background */
+  --ub-fg: #ffffff;
+  --ub-green: #8ae234;       /* bold green user@host */
+  --ub-blue: #729fcf;        /* bold blue path */
+  --ub-orange: #e95420;
+  --ub-header: #2b2b2b;
+}
+
+body {
+  font-family: "Ubuntu Mono", monospace !important;
+  font-size: clamp(16px, 1.45vw, 22px);
+  line-height: 1.4;
+  background:
+    radial-gradient(70% 90% at 85% 110%, rgb(233 84 32 / .85) 0%, rgb(233 84 32 / 0) 60%),
+    radial-gradient(60% 80% at 10% -10%, rgb(119 33 111 / .9) 0%, rgb(119 33 111 / 0) 65%),
+    linear-gradient(135deg, #2c001e 0%, #4a0f3b 55%, #5e2750 100%);
+}
+
+/* GNOME top bar */
+.gnome-bar {
+  position: fixed; top: 0; left: 0; right: 0; height: 28px; z-index: 10;
+  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
+  padding: 0 14px; background: #000; color: #fff;
+  font: 500 13.5px/1 "Ubuntu", sans-serif; user-select: none;
+}
+.gb-left { justify-self: start; }
+.gb-clock { justify-self: center; font-weight: 500; }
+.gb-tray { justify-self: end; display: flex; gap: 12px; align-items: center; }
+.gb-tray svg { width: 15px; height: 15px; fill: currentColor; }
+
+/* Window */
+.terminal {
+  inset: 56px 40px 28px;
+  max-width: 1100px;
+  background: var(--ub-bg);
+  border: 0;
+  border-radius: 12px 12px 6px 6px;
+  box-shadow: 0 2px 6px rgb(0 0 0 / .35), 0 24px 60px rgb(0 0 0 / .45), 0 0 0 1px rgb(0 0 0 / .4);
+}
+
+/* Header bar (Yaru dark) */
+.term-bar {
+  height: 46px; padding: 0 8px;
+  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
+  background: var(--ub-header); border-bottom: 1px solid #1d1d1d;
+  font: 700 14.5px/1 "Ubuntu", sans-serif; color: #fff;
+}
+.dots { display: none; }
+.term-title { justify-self: center; }
+.tb-left { justify-self: start; display: flex; }
+.tb-right { justify-self: end; display: flex; align-items: center; gap: 4px; }
+.tb-btn {
+  width: 34px; height: 34px; border-radius: 6px; display: grid; place-items: center; color: #fff;
+}
+.tb-btn:hover { background: rgb(255 255 255 / .08); }
+.tb-btn svg { width: 16px; height: 16px; }
+.wb {
+  width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center;
+  margin-left: 8px; background: rgb(255 255 255 / .1); color: #fff;
+}
+.wb svg { width: 16px; height: 16px; }
+.wb-close { background: var(--ub-orange); }
+
+/* Terminal text */
+.term-body { padding: 6px 8px 1.2em; background: var(--ub-bg); scrollbar-color: rgb(255 255 255 / .3) transparent; }
+.term-body p { margin: 0 0 .15em; }
+.block, .entry { margin-bottom: .35em; }
+.out { margin-top: .1em; }
+.cmd, .prompt { gap: 0 .5ch; }
+.term-body, .term-body * { color: var(--ub-fg); }
+.term-body .ps1, .prompt .ps1 { color: var(--ub-green); }
+.term-body .ps-path, .prompt .ps-path { color: var(--ub-blue); }
+.ps { font-weight: 700; }
+.type-cursor { width: .5em; height: 1.1em; background: #fff; animation: none; }
+.prompt:not(.focused) .type-cursor { background: transparent; outline: 1px solid #fff; }
+::selection { background: #fff; color: var(--ub-bg); }
+
+/* Status bar blends into the window */
+.status-bar {
+  background: #26081d; border-top: 1px solid rgb(255 255 255 / .08);
+  font-family: "Ubuntu Mono", monospace; padding: .3em 8px; font-size: .85em;
+}
+.matrix { background: var(--ub-bg); }
+
+@media (max-width: 700px) {
+  .gnome-bar { display: none; }
+  .terminal { inset: 0; border-radius: 0; }
+  .term-bar { height: 42px; }
+  .tb-right .tb-btn { display: none; }
+  body { font-size: 15px; }
+}
+
+/* Plain black desktop behind the terminal */
+body { background: #000; }
+
+/* ---------- Top bar hover popups (decorative) ---------- */
+.tray-item { position: relative; display: grid; place-items: center; height: 28px; padding: 0 3px; border-radius: 14px; }
+.tray-item:hover { background: rgb(255 255 255 / .15); }
+.pop {
+  position: absolute; top: 100%; right: -6px; margin-top: 6px;
+  display: none; align-items: center; gap: 12px;
+  background: #303030; color: #fff; border-radius: 12px;
+  box-shadow: 0 6px 18px rgb(0 0 0 / .5), 0 0 0 1px rgb(255 255 255 / .06);
+  font: 400 13.5px/1.2 "Ubuntu", sans-serif; white-space: nowrap;
+}
+/* invisible bridge so the popup stays open while the mouse moves onto it */
+.pop::before { content: ""; position: absolute; left: 0; right: 0; top: -8px; height: 8px; }
+.tray-item:hover .pop { display: flex; }
+.pop-label { padding: 8px 12px; }
+.pop-sound { padding: 14px 16px; width: 260px; }
+.pop-sound svg { flex: none; width: 16px; height: 16px; }
+.pop-sound input[type="range"] {
+  flex: 1; margin: 0; accent-color: #e95420; cursor: pointer;
+}
+.pop-menu { flex-direction: column; align-items: stretch; gap: 2px; padding: 6px; min-width: 150px; }
+.tray-item:hover .pop-menu { display: flex; }
+.pm-item { padding: 8px 12px; border-radius: 8px; cursor: default; }
+.pm-item:hover { background: rgb(255 255 255 / .1); }

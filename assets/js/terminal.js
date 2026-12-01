@@ -14,14 +14,30 @@
   var mirror = document.getElementById("mirror");
   if (!body || !form || !input) return;
 
-  var PS1 = '<span class="ps"><span class="ps1">visitor@kgatman</span>:~$</span>';
+  var PS1 = '<span class="ps"><span class="ps1">visitor@kgatman</span>:<span class="ps-path">~</span>$</span>';
   var finePointer = window.matchMedia("(pointer: fine)").matches;
 
   /* ---------- Last login line ---------- */
   var lastLogin = document.getElementById("last-login");
   if (lastLogin) {
-    lastLogin.textContent = "Last login: " + new Date().toString().slice(0, 24) + " on ttys001";
+    // Ubuntu format: "Last login: Tue Dec  1 17:21:37 2026 from 127.0.0.1"
+    var d = new Date(), s = d.toString(); // "Tue Dec 01 2026 17:21:37 GMT..."
+    var dd = String(d.getDate());
+    lastLogin.textContent = "Last login: " + s.slice(0, 8) + (dd.length < 2 ? " " + dd : dd) + " " +
+      s.slice(16, 24) + " " + d.getFullYear() + " from 127.0.0.1";
   }
+
+  /* ---------- GNOME top bar clock ---------- */
+  var clock = document.getElementById("gb-clock");
+  function tick() {
+    if (!clock) return;
+    var d = new Date();
+    var day = d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
+    var time = d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+    clock.textContent = day.replace(",", "") + "  " + time;
+  }
+  tick();
+  setInterval(tick, 15000);
 
   /* ---------- Helpers ---------- */
   function esc(s) {
@@ -323,7 +339,7 @@
       out = cmd.run(parts.slice(1));
       if (out === null) { scrollDown(); return; } // clear
     } else {
-      out = '<p class="err">command not found: ' + esc(parts[0]) + '</p><p class="muted">Type <span class="c-inline" data-run="help">help</span> to see what you can do.</p>';
+      out = '<p class="err">' + esc(parts[0]) + ': command not found</p><p class="muted">Type <span class="c-inline" data-run="help">help</span> to see what you can do.</p>';
     }
 
     // Animated output: {html, then(outEl, done)}
