@@ -14,7 +14,7 @@
   var mirror = document.getElementById("mirror");
   if (!body || !form || !input) return;
 
-  var PS1 = '<span class="ps"><span class="ps1">visitor@makhate</span>:~$</span>';
+  var PS1 = '<span class="ps"><span class="ps1">visitor@kgatman</span>:~$</span>';
   var finePointer = window.matchMedia("(pointer: fine)").matches;
 
   /* ---------- Last login line ---------- */
@@ -422,7 +422,7 @@
   /* ---------- A note for people who open DevTools ---------- */
   if (window.console && console.log) {
     console.log(
-      "%c visitor@makhate %c\n\nOh hey, you opened the console. I like you already.\n" +
+      "%c visitor@kgatman %c\n\nOh hey, you opened the console. I like you already.\n" +
       "Try the Konami code, or type 'matrix' in the terminal.\n" +
       "Want to build something together? makhatemg@gmail.com\n",
       "background:#00ff18;color:#000;font-weight:bold;padding:2px 4px;",
