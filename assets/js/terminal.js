@@ -492,6 +492,99 @@
     if (!booting && !e.target.closest("a") && !window.getSelection().toString()) input.focus();
   });
 
+  /* ---------- Power menu: Shutdown, Restart, Sleep ---------- */
+  (function powerMenu() {
+    var screen = document.getElementById("power-screen");
+    if (!screen) return;
+    var acting = false;
+
+    function broadcast(what) {
+      if (booting) return;
+      var time = new Date().toTimeString().slice(0, 5);
+      var p = document.createElement("div");
+      p.className = "entry";
+      p.innerHTML = "<p></p><p>Broadcast message from root@kgatman on pts/0 (" + new Date().toDateString() + " " + time + "):</p>" +
+        "<p></p><p>The system will " + what + " now!</p><p></p>";
+      historyEl.appendChild(p);
+      scrollDown();
+    }
+
+    function show(mode) {
+      screen.className = "power-screen mode-" + mode;
+      screen.hidden = false;
+      // next frame so the fade-in transition runs
+      requestAnimationFrame(function () { requestAnimationFrame(function () { screen.classList.add("on"); }); });
+    }
+
+    function hide() {
+      screen.classList.remove("on");
+      setTimeout(function () { screen.hidden = true; acting = false; }, 600);
+    }
+
+    function restart() {
+      show("boot");
+      setTimeout(function () { window.location.reload(); }, 2600);
+    }
+
+    var actions = {
+      shutdown: function () {
+        broadcast("power off");
+        setTimeout(function () {
+          show("halt");
+          // Power on with a click, after a short pause so the menu click doesn't count.
+          setTimeout(function () {
+            screen.addEventListener("click", function on() {
+              screen.removeEventListener("click", on);
+              restart();
+            });
+          }, 800);
+        }, 1200);
+      },
+      restart: function () {
+        broadcast("reboot");
+        setTimeout(restart, 1200);
+      },
+      sleep: function () {
+        show("sleep");
+        // Wake on any input, ignoring the click that opened it.
+        setTimeout(function () {
+          var evs = ["mousemove", "keydown", "pointerdown", "touchstart", "wheel"];
+          function wake() {
+            evs.forEach(function (ev) { document.removeEventListener(ev, wake, true); });
+            hide();
+            if (finePointer && !booting) input.focus();
+          }
+          evs.forEach(function (ev) { document.addEventListener(ev, wake, true); });
+        }, 900);
+      }
+    };
+
+    document.querySelectorAll("[data-power]").forEach(function (item) {
+      item.addEventListener("click", function () {
+        if (acting) return;
+        acting = true;
+        input.blur();
+        actions[item.getAttribute("data-power")]();
+      });
+    });
+  })();
+
+  /* ---------- Wi-Fi menu: click a network to "connect" ---------- */
+  document.querySelectorAll(".wifi-net").forEach(function (net) {
+    net.addEventListener("click", function () {
+      document.querySelectorAll(".wifi-net").forEach(function (n) {
+        n.classList.remove("connected");
+        var c = n.querySelector(".check");
+        if (c) c.remove();
+      });
+      net.classList.add("connected");
+      var check = document.createElement("span");
+      check.className = "check";
+      check.textContent = "✓";
+      net.appendChild(check);
+    });
+  });
+
   /* ---------- Konami code: toggles a retro CRT look ---------- */
   var KONAMI = ["ArrowUp", "ArrowUp", "ArrowDown", "ArrowDown", "ArrowLeft", "ArrowRight", "ArrowLeft", "ArrowRight", "b", "a"];
   var konamiPos = 0;

@@ -286,3 +286,38 @@ body { background: #000; }
 body.dragging, body.dragging * { cursor: grabbing !important; user-select: none !important; }
 body.dragging .terminal { box-shadow: 0 4px 10px rgb(0 0 0 / .4), 0 34px 80px rgb(0 0 0 / .55), 0 0 0 1px rgb(0 0 0 / .4); }
 @media (max-width: 700px) { .term-bar { cursor: default; } }
+
+/* ---------- Power menu actions ---------- */
+.pm-item { cursor: pointer; }
+.power-screen {
+  position: fixed; inset: 0; z-index: 1000; background: #000;
+  display: grid; place-items: center; opacity: 0; transition: opacity .6s ease;
+  font-family: "Ubuntu", sans-serif; color: #fff;
+}
+.power-screen[hidden] { display: none; }
+.power-screen.on { opacity: 1; }
+.power-screen .ps-halt, .power-screen .ps-boot { display: none; }
+.power-screen.mode-halt { cursor: pointer; }
+.power-screen.mode-halt .ps-halt {
+  display: block; text-align: center; line-height: 1.6; font-size: 15px; color: rgb(255 255 255 / .55);
+  opacity: 0; animation: ps-fade 1s ease 1.2s forwards;
+}
+.power-screen.mode-boot .ps-boot { display: flex; flex-direction: column; align-items: center; gap: 28px; }
+.ps-word { font-size: 34px; font-weight: 500; letter-spacing: .02em; }
+.ps-spinner {
+  width: 26px; height: 26px; border-radius: 50%;
+  border: 3px solid rgb(255 255 255 / .2); border-top-color: #fff;
+  animation: ps-spin .9s linear infinite;
+}
+.power-screen.mode-sleep { cursor: none; }
+@keyframes ps-spin { to { transform: rotate(360deg); } }
+@keyframes ps-fade { to { opacity: 1; } }
+
+/* ---------- Wi-Fi network list ---------- */
+.pop-wifi { min-width: 220px; }
+.wifi-net { display: flex; align-items: center; gap: 10px; cursor: default; }
+.wifi-net .sig { width: 14px; height: 14px; flex: none; fill: currentColor; }
+.wifi-net .net-name { flex: 1; }
+.wifi-net.connected .net-name { font-weight: 500; }
+.wifi-net .check { color: #fff; }
+.wifi-net { cursor: pointer; }
