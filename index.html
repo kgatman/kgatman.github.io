@@ -3,44 +3,74 @@
 <head>
   <meta charset="utf-8" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='80'>🩺</text></svg>" />
-  <meta name="viewport" content="width=device-width" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>🄼🄶🄼</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anonymous+Pro:ital,wght@0,400;0,700;1,400;1,700&display=swap" />
-  <link rel="stylesheet" href="assets/css/styles.css" />
+  <link rel="stylesheet" href="assets/css/styles.css?v=7" />
 </head>
 
 <body>
-  <div id="app">
-    <div id="nav">
-      <span class="nav nav-side">
-        <a href="#" class="router-link-exact-active router-link-active"><img src="img/optimized/profile.jpg" alt="" class="cj-img" /></a>
-        <br /><br />
-      </span>
-      <span class="nav nav-top">
-        <a href="#" class="router-link-exact-active router-link-active"><img src="img/optimized/profile.jpg" alt="" class="cj-img" /></a>
-      </span>
+  <div class="terminal" role="application" aria-label="Terminal">
+    <div class="term-bar">
+      <span class="dots"><i class="d-red"></i><i class="d-yellow"></i><i class="d-green"></i></span>
+      <span class="term-title">visitor@makhate: ~</span>
     </div>
 
-    <div class="home view">
-      <p>
-        Hello friend! <span class="emoji">👋</span> My name is <span class="red">Makhate <span class="emoji">🩺</span></span>.
-      </p>
-      <p>
-        I am a <strong>Health Informatics Tech Lead <span class="emoji">🏥</span></strong>, <strong>Data Scientist <span class="emoji">📊</span></strong>, and <strong>Maker <span class="emoji">🛠</span></strong> based in <strong>Southern Africa <span class="emoji">🌍</span></strong>.
-      </p>
-      <p>
-        I build <span class="pink"><a target="_blank" rel="noopener nofollow" href="https://kgatman.github.io/datascience/">digital health systems</a></span><span class="emoji"> 🩻</span> on <span class="pink"><a rel="noopener nofollow" target="_blank" href="https://dhis2.org">DHIS2</a></span><span class="emoji"> 📈</span>, <span class="pink"><a rel="noopener nofollow" target="_blank" href="https://openmrs.org">OpenMRS</a></span> and <span class="pink"><a rel="noopener nofollow" target="_blank" href="https://bahmni.org">Bahmni</a></span><span class="emoji"> 💊</span>, and turn messy health data into decisions programs can trust.
-      </p>
+    <div class="term-body" id="term-body">
+      <p class="sys" id="last-login">Last login on ttys001</p>
 
-      <p>
-        <a class="emoji" rel="noopener nofollow" target="_blank" href="mailto:makhatemg@gmail.com">✉️</a>
-        <a class="emoji" rel="noopener nofollow" target="_blank" href="https://github.com/kgatman">🐙</a>
-        <a class="emoji" rel="noopener nofollow" target="_blank" href="https://www.linkedin.com/in/makhate/">💼</a>
-        <a class="emoji" rel="noopener nofollow" target="_blank" href="https://medium.com/@makhatemg">✍️</a>
-      </p>
+      <!-- Boot sequence: each block is a command and its output.
+           Without JavaScript everything below simply shows as-is. -->
+      <div class="block">
+        <div class="cmd"><span class="ps"><span class="ps1">visitor@makhate</span>:~$</span> <span class="typed">whoami</span></div>
+        <div class="out">
+          <p>Hi <span class="emoji">👋</span>, My name is <span class="red">Makhate Makhate</span>. I'm obsessed with computers. I love building cool stuff.</p>
+        </div>
+      </div>
+
+      <div class="block">
+        <div class="cmd"><span class="ps"><span class="ps1">visitor@makhate</span>:~$</span> <span class="typed">cat about.txt</span></div>
+        <div class="out">
+          <p>I am a <strong>Senior Software Engineer</strong> and <strong>technical lead</strong> based in <strong>Southern Africa</strong>.</p>
+        </div>
+      </div>
+
+      <div class="block">
+        <div class="cmd"><span class="ps"><span class="ps1">visitor@makhate</span>:~$</span> <span class="typed">cat work.txt</span></div>
+        <div class="out">
+          <p>I build <a target="_blank" rel="noopener nofollow" href="https://kgatman.github.io/datascience/">digital health systems</a> on <a rel="noopener nofollow" target="_blank" href="https://dhis2.org">DHIS2</a>, <a rel="noopener nofollow" target="_blank" href="https://openmrs.org">OpenMRS</a> and <a rel="noopener nofollow" target="_blank" href="https://bahmni.org">Bahmni</a>, and turn messy health data into decisions programs can trust.</p>
+        </div>
+      </div>
+
+      <div class="block">
+        <div class="cmd"><span class="ps"><span class="ps1">visitor@makhate</span>:~$</span> <span class="typed">cat contact.txt</span></div>
+        <div class="out">
+          <p><span class="orange">Email:</span> <a href="mailto:makhatemg@gmail.com">makhatemg@gmail.com</a><br />
+             <span class="orange">Phone:</span> <a href="tel:+26658880787">+266 5888 0787</a></p>
+          <p><a rel="noopener nofollow" target="_blank" href="https://github.com/kgatman">GitHub</a> · <a rel="noopener nofollow" target="_blank" href="https://www.linkedin.com/in/makhate/">LinkedIn</a> · <a rel="noopener nofollow" target="_blank" href="https://medium.com/@makhatemg">Medium</a></p>
+        </div>
+      </div>
+
+      <div id="history"></div>
+
+      <!-- Live prompt (shown once the boot sequence ends) -->
+      <form class="prompt" id="prompt" autocomplete="off" hidden>
+        <label class="ps" for="cmd-input"><span class="ps1">visitor@makhate</span>:~$</label>
+        <span class="input-wrap">
+          <span class="mirror" id="mirror"></span><span class="type-cursor" aria-hidden="true"></span>
+          <input id="cmd-input" type="text" spellcheck="false" autocapitalize="off" autocorrect="off" aria-label="Type a command" />
+        </span>
+      </form>
+    </div>
+
+    <div class="status-bar" id="status-bar" hidden>
+      <span>easter egg</span>
+      <span class="status-hint">try: <span class="c-inline" id="egg-hint" data-run="matrix">matrix</span></span>
     </div>
   </div>
+
+  <script src="assets/js/terminal.js?v=10"></script>
 </body>
 </html>

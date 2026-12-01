@@ -1,0 +1,64 @@
+<!doctype html>
+<!-- LinkedIn banner source (1584 x 396). Render with headless Chrome:
+     chrome --headless=new --hide-scrollbars --window-size=1584,396 \
+       --screenshot=linkedin-banner.png banner/linkedin-banner.html -->
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anonymous+Pro:wght@400;700&display=swap" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1584px; height: 396px; overflow: hidden; }
+  body {
+    background: #0b0b0b;
+    font-family: "Anonymous Pro", monospace;
+    color: #fff;
+    position: relative;
+  }
+  /* The profile photo covers the bottom-left, so the window sits right. */
+  .terminal {
+    position: absolute; top: 34px; right: 48px; bottom: 34px; width: 1010px;
+    display: flex; flex-direction: column;
+    background: #000; border: 1px solid #2a2a2a; border-radius: 10px;
+    box-shadow: 0 30px 80px rgb(0 0 0 / .6);
+    overflow: hidden;
+  }
+  .bar {
+    position: relative; height: 30px; flex: none;
+    display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(#2b2b2b, #222); border-bottom: 1px solid #111;
+    font-size: 14px; color: #9a9a9a;
+  }
+  .dots { position: absolute; left: 14px; display: flex; gap: 8px; }
+  .dots i { width: 12px; height: 12px; border-radius: 50%; background: #555; display: block; }
+  .body { flex: 1; padding: 24px 30px 0; font-size: 25px; line-height: 1.5; }
+  .line { white-space: pre; }
+  .gap { height: 14px; }
+  .ps { font-weight: 700; }
+  .ps1 { color: #00ff18; }
+  .cursor {
+    display: inline-block; width: 13px; height: 27px; background: #fff;
+    vertical-align: text-bottom; margin-left: 2px;
+  }
+  .status {
+    flex: none; display: flex; justify-content: space-between;
+    padding: 6px 26px; border-top: 1px solid #222; background: #111; font-size: 15px;
+  }
+</style>
+</head>
+<body>
+  <div class="terminal">
+    <div class="bar"><span class="dots"><i></i><i></i><i></i></span>visitor@makhate: ~</div>
+    <div class="body">
+      <div class="line"><span class="ps"><span class="ps1">visitor@makhate</span>:~$</span> whoami</div>
+      <div class="line">Makhate Makhate. Senior Software Engineer and technical lead.</div>
+      <div class="gap"></div>
+      <div class="line"><span class="ps"><span class="ps1">visitor@makhate</span>:~$</span> cat work.txt</div>
+      <div class="line">Digital health systems on DHIS2, OpenMRS and Bahmni.</div>
+      <div class="gap"></div>
+      <div class="line"><span class="ps"><span class="ps1">visitor@makhate</span>:~$</span> echo "I love building cool stuff"<span class="cursor"></span></div>
+    </div>
+    <div class="status"><span>kgatman.github.io</span><span>Southern Africa</span></div>
+  </div>
+</body>
+</html>
