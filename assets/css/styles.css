@@ -321,3 +321,10 @@ body.dragging .terminal { box-shadow: 0 4px 10px rgb(0 0 0 / .4), 0 34px 80px rg
 .wifi-net.connected .net-name { font-weight: 500; }
 .wifi-net .check { color: #fff; }
 .wifi-net { cursor: pointer; }
+
+/* ---------- Volume icon levels ---------- */
+.vol-icon .a1, .vol-icon .a2, .vol-icon .a3, .vol-icon .mute { display: none; }
+.vol-icon[data-level="low"] .a1,
+.vol-icon[data-level="medium"] .a1, .vol-icon[data-level="medium"] .a2,
+.vol-icon[data-level="high"] .a1, .vol-icon[data-level="high"] .a2, .vol-icon[data-level="high"] .a3,
+.vol-icon[data-level="muted"] .mute { display: inline; }

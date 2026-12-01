@@ -569,6 +569,18 @@
     });
   })();
 
+  /* ---------- Volume slider updates the speaker icons ---------- */
+  var vol = document.getElementById("vol-slider");
+  if (vol) {
+    var setVolIcon = function () {
+      var v = Number(vol.value);
+      var level = v === 0 ? "muted" : v <= 33 ? "low" : v <= 66 ? "medium" : "high";
+      document.querySelectorAll(".vol-icon").forEach(function (icon) { icon.setAttribute("data-level", level); });
+    };
+    vol.addEventListener("input", setVolIcon);
+    setVolIcon();
+  }
+
   /* ---------- Wi-Fi menu: click a network to "connect" ---------- */
   document.querySelectorAll(".wifi-net").forEach(function (net) {
     net.addEventListener("click", function () {
