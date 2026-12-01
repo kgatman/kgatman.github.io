@@ -1,64 +1,95 @@
 <!doctype html>
-<!-- LinkedIn banner source (1584 x 396). Render with headless Chrome:
+<!-- LinkedIn banner source (1584 x 396), styled like kgatman.github.io.
+     Render with headless Chrome, e.g.:
      chrome --headless=new --hide-scrollbars --window-size=1584,396 \
-       --screenshot=linkedin-banner.png banner/linkedin-banner.html -->
+       --screenshot=linkedin-banner.png http://127.0.0.1:8765/banner/linkedin-banner.html
+     Add --force-device-scale-factor=2 for the @2x version. -->
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anonymous+Pro:wght@400;700&display=swap" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ubuntu+Mono:wght@400;700&family=Ubuntu:wght@400;500;700&display=swap" />
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { width: 1584px; height: 396px; overflow: hidden; }
-  body {
-    background: #0b0b0b;
-    font-family: "Anonymous Pro", monospace;
-    color: #fff;
-    position: relative;
+  body { background: #000; color: #fff; position: relative; font-family: "Ubuntu Mono", monospace; }
+
+  /* GNOME top bar */
+  .gnome-bar {
+    position: absolute; top: 0; left: 0; right: 0; height: 28px;
+    display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
+    padding: 0 14px; background: #000;
+    font: 500 13.5px/1 "Ubuntu", sans-serif;
   }
-  /* The profile photo covers the bottom-left, so the window sits right. */
+  .gb-center { justify-self: center; }
+  .gb-tray { justify-self: end; display: flex; gap: 14px; align-items: center; }
+  .gb-tray svg { width: 15px; height: 15px; fill: currentColor; }
+
+  /* Terminal window: right side, clear of the profile photo */
   .terminal {
-    position: absolute; top: 34px; right: 48px; bottom: 34px; width: 1010px;
+    position: absolute; top: 44px; right: 40px; bottom: 22px; width: 1030px;
     display: flex; flex-direction: column;
-    background: #000; border: 1px solid #2a2a2a; border-radius: 10px;
-    box-shadow: 0 30px 80px rgb(0 0 0 / .6);
-    overflow: hidden;
+    background: #300a24; border-radius: 12px 12px 6px 6px; overflow: hidden;
+    box-shadow: 0 2px 6px rgb(0 0 0 / .35), 0 24px 60px rgb(0 0 0 / .45), 0 0 0 1px rgb(255 255 255 / .06);
   }
-  .bar {
-    position: relative; height: 30px; flex: none;
-    display: flex; align-items: center; justify-content: center;
-    background: linear-gradient(#2b2b2b, #222); border-bottom: 1px solid #111;
-    font-size: 14px; color: #9a9a9a;
+  .term-bar {
+    height: 40px; flex: none; padding: 0 8px;
+    display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
+    background: #2b2b2b; border-bottom: 1px solid #1d1d1d;
+    font: 700 14.5px/1 "Ubuntu", sans-serif;
   }
-  .dots { position: absolute; left: 14px; display: flex; gap: 8px; }
-  .dots i { width: 12px; height: 12px; border-radius: 50%; background: #555; display: block; }
-  .body { flex: 1; padding: 24px 30px 0; font-size: 25px; line-height: 1.5; }
+  .tb-left { justify-self: start; display: flex; }
+  .tb-right { justify-self: end; display: flex; align-items: center; gap: 4px; }
+  .tb-btn { width: 30px; height: 30px; display: grid; place-items: center; }
+  .tb-btn svg { width: 15px; height: 15px; }
+  .wb { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; margin-left: 8px; background: rgb(255 255 255 / .1); }
+  .wb svg { width: 15px; height: 15px; }
+  .wb-close { background: #e95420; }
+
+  .body { flex: 1; padding: 30px 26px 0; font-size: 34px; line-height: 1.5; }
   .line { white-space: pre; }
-  .gap { height: 14px; }
   .ps { font-weight: 700; }
-  .ps1 { color: #00ff18; }
-  .cursor {
-    display: inline-block; width: 13px; height: 27px; background: #fff;
-    vertical-align: text-bottom; margin-left: 2px;
-  }
+  .ps1 { color: #8ae234; }
+  .path { color: #729fcf; }
+  .cursor { display: inline-block; width: 17px; height: 36px; background: #fff; vertical-align: text-bottom; }
+
   .status {
     flex: none; display: flex; justify-content: space-between;
-    padding: 6px 26px; border-top: 1px solid #222; background: #111; font-size: 15px;
+    padding: 5px 14px; background: #26081d; border-top: 1px solid rgb(255 255 255 / .08);
+    font-size: 17px;
   }
+  .u { text-decoration: underline; text-decoration-color: rgb(255 255 255 / .45); text-underline-offset: 3px; }
 </style>
 </head>
 <body>
+  <div class="gnome-bar">
+    <span>Activities</span>
+    <span class="gb-center">kgatman.github.io</span>
+    <span class="gb-tray">
+      <svg viewBox="0 0 16 16"><path d="M8 13.5 1.2 6.2a9.6 9.6 0 0 1 13.6 0Z"/></svg>
+      <svg viewBox="0 0 16 16"><path d="M1.5 6h2.8L8 2.8v10.4L4.3 10H1.5Z"/><g fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path d="M9.8 6.4a2.2 2.2 0 0 1 0 3.2"/><path d="M11.4 4.8a4.4 4.4 0 0 1 0 6.4"/></g></svg>
+      <svg viewBox="0 0 16 16"><rect x="4.5" y="2.5" width="7" height="12" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.3"/><rect x="6" y="6" width="4" height="7" rx=".4"/><rect x="6.5" y="1" width="3" height="1.6"/></svg>
+      <svg viewBox="0 0 16 16"><path d="M8 1.5v6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M4.4 4a5.5 5.5 0 1 0 7.2 0" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+    </span>
+  </div>
+
   <div class="terminal">
-    <div class="bar"><span class="dots"><i></i><i></i><i></i></span>visitor@kgatman: ~</div>
-    <div class="body">
-      <div class="line"><span class="ps"><span class="ps1">visitor@kgatman</span>:~$</span> whoami</div>
-      <div class="line">Makhate Makhate. Senior Software Engineer and technical lead.</div>
-      <div class="gap"></div>
-      <div class="line"><span class="ps"><span class="ps1">visitor@kgatman</span>:~$</span> cat work.txt</div>
-      <div class="line">Digital health systems on DHIS2, OpenMRS and Bahmni.</div>
-      <div class="gap"></div>
-      <div class="line"><span class="ps"><span class="ps1">visitor@kgatman</span>:~$</span> echo "I love building cool stuff"<span class="cursor"></span></div>
+    <div class="term-bar">
+      <span class="tb-left"><span class="tb-btn"><svg viewBox="0 0 16 16"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg></span></span>
+      <span>visitor@kgatman: ~</span>
+      <span class="tb-right">
+        <span class="tb-btn"><svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="m10.2 10.2 3.3 3.3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span>
+        <span class="tb-btn"><svg viewBox="0 0 16 16"><path d="M3 4.5h10M3 8h10M3 11.5h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span>
+        <span class="wb"><svg viewBox="0 0 16 16"><path d="M5 10.5h6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></span>
+        <span class="wb"><svg viewBox="0 0 16 16"><rect x="5" y="5" width="6" height="6" rx=".8" fill="none" stroke="currentColor" stroke-width="1.3"/></svg></span>
+        <span class="wb wb-close"><svg viewBox="0 0 16 16"><path d="m5.5 5.5 5 5m0-5-5 5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></span>
+      </span>
     </div>
-    <div class="status"><span>kgatman.github.io</span><span>Southern Africa</span></div>
+    <div class="body">
+      <div class="line"><span class="ps"><span class="ps1">visitor@kgatman</span>:<span class="path">~</span>$</span> portfolio</div>
+      <div class="line">visit the portfolio at kgatman.github.io</div>
+      <div class="line"><span class="ps"><span class="ps1">visitor@kgatman</span>:<span class="path">~</span>$</span> <span class="cursor"></span></div>
+    </div>
+    <div class="status"><span>easter egg</span><span>try: <span class="u">matrix</span></span></div>
   </div>
 </body>
 </html>
