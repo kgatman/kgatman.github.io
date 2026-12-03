@@ -690,6 +690,10 @@
     hint.className = "sys";
     hint.innerHTML = 'Type <span class="c-inline" data-run="help">help</span> to see what you can do.';
     historyEl.appendChild(hint);
+    var wip = document.createElement("p");
+    wip.className = "sys";
+    wip.textContent = "site still a work in progress.....";
+    historyEl.appendChild(wip);
     form.hidden = false;
     scrollDown();
     if (finePointer) input.focus();
