@@ -7,16 +7,30 @@
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Makhate G. Makhate | Software Engineer</title>
+  <meta name="description" content="Makhate Makhate: Senior Software Engineer and technical lead in Southern Africa, building digital health systems on DHIS2, OpenMRS and Bahmni." />
+  <meta name="theme-color" content="#300a24" />
+  <link rel="canonical" href="https://kgatman.github.io/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://kgatman.github.io/" />
+  <meta property="og:site_name" content="kgatman" />
+  <meta property="og:title" content="Makhate G. Makhate | Software Engineer" />
+  <meta property="og:description" content="Senior Software Engineer and technical lead building digital health systems on DHIS2, OpenMRS and Bahmni. Open the terminal and type help." />
+  <meta property="og:image" content="https://kgatman.github.io/banner/linkedin-banner@2x.png" />
+  <meta property="og:image:alt" content="visitor@kgatman terminal banner" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Makhate G. Makhate | Software Engineer" />
+  <meta name="twitter:description" content="Senior Software Engineer and technical lead building digital health systems on DHIS2, OpenMRS and Bahmni." />
+  <meta name="twitter:image" content="https://kgatman.github.io/banner/linkedin-banner@2x.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ubuntu+Mono:ital,wght@0,400;0,700;1,400&family=Ubuntu:wght@400;500&display=swap" />
-  <link rel="stylesheet" href="assets/css/styles.css?v=17" />
+  <link rel="stylesheet" href="assets/css/styles.css?v=18" />
 </head>
 
 <body>
   <!-- GNOME top bar (decorative) -->
   <div class="gnome-bar" aria-hidden="true">
-    <span class="gb-left">Activities</span>
+    <span class="gb-left" id="gb-activities">Activities</span>
     <span class="gb-clock" id="gb-clock">&nbsp;</span>
     <span class="gb-tray">
       <span class="tray-item"><svg viewBox="0 0 16 16"><path d="M8 13.5 1.2 6.2a9.6 9.6 0 0 1 13.6 0Z"/></svg><span class="pop pop-menu pop-wifi"><span class="pm-item wifi-net connected"><svg class="sig" viewBox="0 0 16 16"><path d="M8 13.5 1.2 6.2a9.6 9.6 0 0 1 13.6 0Z"/></svg><span class="net-name">phethe</span><span class="check">✓</span></span><span class="pm-item wifi-net"><svg class="sig" viewBox="0 0 16 16"><path d="M8 13.5 1.2 6.2a9.6 9.6 0 0 1 13.6 0Z"/></svg><span class="net-name">panta</span></span><span class="pm-item wifi-net"><svg class="sig" viewBox="0 0 16 16"><path d="M8 13.5 1.2 6.2a9.6 9.6 0 0 1 13.6 0Z"/></svg><span class="net-name">keeke</span></span></span></span>
@@ -35,18 +49,33 @@
 
   <div class="terminal" role="application" aria-label="Terminal">
     <div class="term-bar">
-      <span class="tb-left" aria-hidden="true">
-        <span class="tb-btn"><svg viewBox="0 0 16 16"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg></span>
+      <span class="tb-left">
+        <button type="button" class="tb-btn" id="btn-new-tab" title="New Tab" aria-label="New tab"><svg viewBox="0 0 16 16"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg></button>
       </span>
       <span class="term-title">visitor@kgatman: ~</span>
-      <span class="tb-right" aria-hidden="true">
-        <span class="tb-btn"><svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="m10.2 10.2 3.3 3.3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span>
-        <span class="tb-btn"><svg viewBox="0 0 16 16"><path d="M3 4.5h10M3 8h10M3 11.5h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span>
-        <span class="wb"><svg viewBox="0 0 16 16"><path d="M5 10.5h6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></span>
-        <span class="wb"><svg viewBox="0 0 16 16"><rect x="5" y="5" width="6" height="6" rx=".8" fill="none" stroke="currentColor" stroke-width="1.3"/></svg></span>
-        <span class="wb wb-close"><svg viewBox="0 0 16 16"><path d="m5.5 5.5 5 5m0-5-5 5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></span>
+      <span class="tb-right">
+        <button type="button" class="tb-btn" id="btn-find" title="Find (Ctrl+Shift+F)" aria-label="Find"><svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="m10.2 10.2 3.3 3.3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+        <button type="button" class="tb-btn" id="btn-menu" title="Menu" aria-label="Menu" aria-haspopup="menu"><svg viewBox="0 0 16 16"><path d="M3 4.5h10M3 8h10M3 11.5h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+        <button type="button" class="wb" id="wb-min" title="Minimise" aria-label="Minimise"><svg viewBox="0 0 16 16"><path d="M5 10.5h6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></button>
+        <button type="button" class="wb" id="wb-max" title="Maximise" aria-label="Maximise"><svg class="ic-max" viewBox="0 0 16 16"><rect x="5" y="5" width="6" height="6" rx=".8" fill="none" stroke="currentColor" stroke-width="1.3"/></svg><svg class="ic-restore" viewBox="0 0 16 16"><rect x="4.5" y="6.5" width="5" height="5" rx=".7" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M6.5 6.5V5.2c0-.4.3-.7.7-.7h4.1c.4 0 .7.3.7.7v4.1c0 .4-.3.7-.7.7H9.5" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></button>
+        <button type="button" class="wb wb-close" id="wb-close" title="Close" aria-label="Close"><svg viewBox="0 0 16 16"><path d="m5.5 5.5 5 5m0-5-5 5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></button>
       </span>
     </div>
+
+    <!-- Tabs (shown once there are two or more) -->
+    <div class="tab-strip" id="tab-strip" role="tablist" hidden></div>
+
+    <!-- Find bar (search button / Ctrl+Shift+F) -->
+    <div class="find-bar" id="find-bar" hidden>
+      <input type="text" id="find-input" placeholder="Find" spellcheck="false" autocomplete="off" aria-label="Find in terminal" />
+      <span class="find-count" id="find-count"></span>
+      <button type="button" id="find-prev" title="Previous (Shift+Enter)" aria-label="Previous match"><svg viewBox="0 0 16 16"><path d="m4 10 4-4 4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button type="button" id="find-next" title="Next (Enter)" aria-label="Next match"><svg viewBox="0 0 16 16"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button type="button" id="find-close" title="Close (Esc)" aria-label="Close find"><svg viewBox="0 0 16 16"><path d="m5 5 6 6m0-6-6 6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></button>
+    </div>
+
+    <!-- Hamburger menu (filled in by terminal.js) -->
+    <div class="term-menu" id="term-menu" role="menu" hidden></div>
 
     <div class="term-body" id="term-body">
       <p class="sys" id="last-login">Last login on pts/0</p>
@@ -70,7 +99,7 @@
       <div class="block">
         <div class="cmd"><span class="ps"><span class="ps1">visitor@kgatman</span>:<span class="ps-path">~</span>$</span> <span class="typed">cat work.txt</span></div>
         <div class="out">
-          <p>I build <a target="_blank" rel="noopener nofollow" href="https://kgatman.github.io/datascience/">digital health systems</a> on <a rel="noopener nofollow" target="_blank" href="https://dhis2.org">DHIS2</a>, <a rel="noopener nofollow" target="_blank" href="https://openmrs.org">OpenMRS</a> and <a rel="noopener nofollow" target="_blank" href="https://bahmni.org">Bahmni</a>, and turn messy health data into decisions programs can trust.</p>
+          <p>I build <a target="_blank" rel="noopener nofollow" href="https://eregister.github.io/docs/">digital health systems</a> on <a rel="noopener nofollow" target="_blank" href="https://eregister.github.io/docs/dhis2/tb-indicators/">DHIS2</a>, <a rel="noopener nofollow" target="_blank" href="https://openmrs.org">OpenMRS</a> and <a rel="noopener nofollow" target="_blank" href="https://bahmni.org">Bahmni</a>, and turn messy health data into decisions programs can trust.</p>
         </div>
       </div>
 
@@ -87,7 +116,7 @@
 
       <!-- Live prompt (shown once the boot sequence ends) -->
       <form class="prompt" id="prompt" autocomplete="off" hidden>
-        <label class="ps" for="cmd-input"><span class="ps1">visitor@kgatman</span>:<span class="ps-path">~</span>$</label>
+        <label class="ps" id="ps-label" for="cmd-input"><span class="ps1">visitor@kgatman</span>:<span class="ps-path">~</span>$</label>
         <span class="input-wrap">
           <span class="mirror" id="mirror"></span><span class="type-cursor" aria-hidden="true"></span>
           <input id="cmd-input" type="text" spellcheck="false" autocapitalize="off" autocorrect="off" aria-label="Type a command" />
@@ -101,12 +130,20 @@
     </div>
   </div>
 
+  <!-- Dock: shown while the terminal is minimised or closed -->
+  <div class="dock" id="dock" hidden>
+    <button type="button" class="dock-app" id="dock-term" title="Terminal" aria-label="Open Terminal">
+      <svg viewBox="0 0 48 48"><rect x="3" y="6" width="42" height="36" rx="6" fill="#2b2b2b"/><rect x="3" y="6" width="42" height="36" rx="6" fill="none" stroke="#555" stroke-width="1.5"/><path d="m12 18 7 6-7 6" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M23 31h12" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>
+      <span class="dock-dot"></span>
+    </button>
+  </div>
+
   <!-- Black screen used by Shutdown / Restart / Sleep -->
   <div class="power-screen" id="power-screen" hidden>
     <div class="ps-halt">System halted.<br />Click anywhere to power on.</div>
     <div class="ps-boot"><div class="ps-word">kgatman</div><div class="ps-spinner"></div></div>
   </div>
 
-  <script src="assets/js/terminal.js?v=20"></script>
+  <script src="assets/js/terminal.js?v=21"></script>
 </body>
 </html>
