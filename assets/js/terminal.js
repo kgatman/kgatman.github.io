@@ -1,6 +1,6 @@
 /* ============================================================
    Terminal experience
-   0. First visit: GRUB menu + systemd boot log.
+   0. First visit each day: GRUB menu + systemd boot log.
    1. Boot: types each command in .block, then prints its output.
    2. Live prompt: visitors type commands (help, about, contact…).
    3. Window: tabs, find, menu & themes, minimise/maximise/close,
@@ -2452,8 +2452,10 @@
     try { reboot = sessionStorage.getItem("kg.reboot") === "1"; sessionStorage.removeItem("kg.reboot"); } catch (e) { /* ignore */ }
     if (reboot) return true;
     if (RUN_PARAM) return false;
-    return !store.get("booted", false);
+    // Once a day: returning visitors see the boot again on their first visit each day.
+    return store.get("booted", "") !== today();
   }
+  function today() { var d = new Date(); return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
 
   function grubBoot() {
     grubActive = true;
@@ -2534,7 +2536,7 @@
         timers.forEach(clearTimeout);
         window.removeEventListener("keydown", onKey, true);
         el.removeEventListener("click", onClick);
-        store.set("booted", true);
+        store.set("booted", today());
         grubActive = false;
         el.classList.add("fade");
         setTimeout(function () { el.remove(); }, 600);
