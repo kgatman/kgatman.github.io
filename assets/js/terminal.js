@@ -266,7 +266,7 @@
       input.blur();
       win.classList.add("minimized");
       showDock(true);
-      Scare.maybe();
+      Wallpaper.show();
     }
     function close() {
       if (busy) return;
@@ -280,6 +280,7 @@
       var wasClosed = win.classList.contains("closed");
       if (wasClosed) freshSession();
       win.classList.remove("minimized", "closed");
+      Wallpaper.hide();
       if (dock) dock.hidden = true;
       if (finePointer && !booting) setTimeout(function () { input.focus(); }, 50);
     }
@@ -1547,19 +1548,6 @@
     vim:      { hidden: true, run: function () { return EGGS.vim(); } },
     vi:       { hidden: true, run: function () { return EGGS.vim(); } },
     nano:     { hidden: true, run: function () { return "<p>nano? Real programmers use <span class=\"c-inline\" data-run=\"vim\">vim</span>.</p>"; } },
-    scare: {
-      hidden: true,
-      run: function (args) {
-        var a = args[0] || "";
-        if (a === "off") { store.set("scare", false); return "<p>Fine. It will stay in the dark. For now.</p>"; }
-        if (a === "on") { store.set("scare", true); return "<p>Armed. Minimise the window if you dare.</p>"; }
-        if (a === "now") {
-          setTimeout(function () { winApi.minimise(); Scare.fire(); }, 400);
-          return "<p class=\"err\">Don't say I didn't warn you.</p>";
-        }
-        return "<p>usage: scare on | off | now  (currently " + (Scare.enabled() ? "on" : "off") + ")</p>";
-      }
-    },
     rm:       { hidden: true, run: function () { return '<p class="err">rm: permission denied. Maybe try sudo? (Please don\'t.)</p>'; } }
   };
 
@@ -1905,235 +1893,61 @@
     return { click: click, audio: audio };
   })();
 
-  /* ---------- Jump scare: minimise the window and something comes out of the dark ----------
-     First minimise of a session always fires; after that it's a 1-in-3 surprise.
-     `scare off` turns it off, `scare now` fires it on demand. Reduced-motion users
-     get the face without the shake, lunge or flash. */
-  var Scare = (function () {
-    var reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-    var el = null, timers = [], nodes = [], running = false, phase = "";
+  /* ---------- Desktop wallpaper: eyes in the dark ----------
+     Only shown while the terminal is minimised; the rest of the time the
+     desktop stays plain black. Two red eyes blink at random and their
+     pupils follow the pointer. */
+  var Wallpaper = (function () {
+    var el = null, eyes = null, pupils = [], blinkT = 0, visible = false;
 
-    var FACE =
-      '<svg viewBox="0 0 400 500" class="scare-face" aria-hidden="true">' +
-      '<defs>' +
-        '<radialGradient id="sk" cx="50%" cy="42%" r="60%">' +
-          '<stop offset="0" stop-color="#e9e2d0"/><stop offset=".45" stop-color="#a59c86"/>' +
-          '<stop offset=".8" stop-color="#3b352b"/><stop offset="1" stop-color="#000"/></radialGradient>' +
-        '<radialGradient id="ey" cx="50%" cy="50%" r="50%">' +
-          '<stop offset="0" stop-color="#ff2a1a"/><stop offset=".35" stop-color="#8a0000"/>' +
-          '<stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>' +
-        '<filter id="warp"><feTurbulence type="fractalNoise" baseFrequency=".022" numOctaves="3" seed="7"/>' +
-          '<feDisplacementMap in="SourceGraphic" scale="18"/></filter>' +
-        '<filter id="soft"><feGaussianBlur stdDeviation="6"/></filter>' +
-        '<filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2"/>' +
-          '<feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .55 0"/>' +
-          '<feComposite in2="SourceGraphic" operator="in"/></filter>' +
-      '</defs>' +
-      '<g filter="url(#warp)">' +
-        // hair
-        '<path d="M60 210 C40 80 130 10 200 14 C280 10 370 80 340 220 C330 140 300 90 270 80 C290 130 280 170 250 120 ' +
-          'C240 160 210 140 200 100 C185 150 160 150 150 120 C130 170 110 140 120 90 C90 120 70 160 60 210Z" fill="#050505"/>' +
-        // skull
-        '<path d="M92 170 C92 70 308 70 308 170 C316 260 300 330 270 400 C250 450 225 488 200 490 ' +
-          'C175 488 150 450 130 400 C100 330 84 260 92 170Z" fill="url(#sk)"/>' +
-        '<path d="M92 170 C92 70 308 70 308 170 C316 260 300 330 270 400 C250 450 225 488 200 490 ' +
-          'C175 488 150 450 130 400 C100 330 84 260 92 170Z" fill="#fff" filter="url(#grain)" opacity=".5"/>' +
-        // hollow cheeks
-        '<ellipse cx="128" cy="318" rx="30" ry="60" fill="#1a1611" opacity=".7" filter="url(#soft)"/>' +
-        '<ellipse cx="272" cy="318" rx="30" ry="60" fill="#1a1611" opacity=".7" filter="url(#soft)"/>' +
-        // eye sockets
-        '<ellipse cx="150" cy="208" rx="44" ry="36" fill="#000" filter="url(#soft)"/>' +
-        '<ellipse cx="250" cy="208" rx="44" ry="36" fill="#000" filter="url(#soft)"/>' +
-        '<ellipse cx="150" cy="210" rx="34" ry="28" fill="#000"/>' +
-        '<ellipse cx="250" cy="210" rx="34" ry="28" fill="#000"/>' +
-        // black tears
-        '<path d="M138 232 C134 270 142 300 132 350 C146 300 152 270 152 234Z" fill="#000"/>' +
-        '<path d="M262 232 C266 280 256 310 270 372 C252 310 248 270 248 234Z" fill="#000"/>' +
-        // mouth: stretched far too wide
-        '<path d="M120 352 C150 330 250 330 280 352 C292 420 250 478 200 480 C150 478 108 420 120 352Z" fill="#000"/>' +
-        '<path d="M130 352 C160 340 240 340 270 352 L262 360 256 384 248 361 240 392 230 362 220 396 210 362 ' +
-          '200 400 190 362 180 396 170 362 160 390 152 361 144 382 138 360Z" fill="#d9d2bd"/>' +
-        '<path d="M150 462 L156 438 164 460 172 430 182 464 192 426 200 466 208 426 218 464 228 430 236 460 ' +
-          '244 438 250 462 C230 474 170 474 150 462Z" fill="#c9c0a6"/>' +
-        '<path d="M170 410 C190 420 212 420 232 410 C220 440 182 440 170 410Z" fill="#3a0000" opacity=".9"/>' +
-        // cracks
-        '<path d="M200 96 L192 130 206 150 196 178 M300 150 L282 168 290 190 M104 268 L120 280 112 300" ' +
-          'stroke="#1a1611" stroke-width="2.5" fill="none"/>' +
-      '</g>' +
-      // eyes stay sharp, outside the warp
-      '<circle class="scare-pupil" cx="150" cy="212" r="22" fill="url(#ey)"/>' +
-      '<circle class="scare-pupil" cx="250" cy="212" r="22" fill="url(#ey)"/>' +
-      '<circle cx="150" cy="212" r="3.5" fill="#fff4d0"/><circle cx="250" cy="212" r="3.5" fill="#fff4d0"/>' +
-      '</svg>';
-
-    var LINES = [
-      "kernel: process 666 (it) escaped from /dev/null",
-      "you minimised the terminal. you did not minimise me.",
-      "segmentation fault (soul dumped)",
-      "sudo: you are not in the sudoers file. this incident will be reported. to me."
-    ];
-
-    function later(fn, ms) { timers.push(setTimeout(fn, ms)); }
-
-    /* ---- Audio, built on the fly so nothing has to load ---- */
-    function out(ctx) {
-      var v = vol ? Number(vol.value) / 100 : 0.65;
-      if (!v) return null;
-      var comp = ctx.createDynamicsCompressor();
-      comp.threshold.value = -10; comp.ratio.value = 8;
-      var g = ctx.createGain();
-      g.gain.value = Math.min(1, v * 1.2);
-      comp.connect(g); g.connect(ctx.destination);
-      nodes.push(g);
-      return comp;
-    }
-    function drone(ctx, dest, secs) {
-      var t = ctx.currentTime;
-      [41, 43.5, 82.3].forEach(function (f) {
-        var o = ctx.createOscillator(), lp = ctx.createBiquadFilter(), g = ctx.createGain();
-        o.type = "sawtooth"; o.frequency.value = f;
-        lp.type = "lowpass"; lp.frequency.setValueAtTime(90, t); lp.frequency.linearRampToValueAtTime(380, t + secs);
-        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.22, t + secs);
-        g.gain.linearRampToValueAtTime(0, t + secs + 0.05);
-        o.connect(lp); lp.connect(g); g.connect(dest);
-        o.start(t); o.stop(t + secs + 0.1); nodes.push(o);
-      });
-      // heartbeat that speeds up
-      var beat = 0, gap = 0.95;
-      while (beat < secs - 0.3) {
-        thump(ctx, dest, t + beat, 0.9); thump(ctx, dest, t + beat + 0.22, 0.6);
-        beat += gap; gap = Math.max(0.42, gap * 0.82);
-      }
-    }
-    function thump(ctx, dest, at, amp) {
-      var o = ctx.createOscillator(), g = ctx.createGain();
-      o.frequency.setValueAtTime(70, at); o.frequency.exponentialRampToValueAtTime(30, at + 0.18);
-      g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(amp, at + 0.015);
-      g.gain.exponentialRampToValueAtTime(0.0001, at + 0.25);
-      o.connect(g); g.connect(dest); o.start(at); o.stop(at + 0.3); nodes.push(o);
-    }
-    function scream(ctx, dest) {
-      var t = ctx.currentTime, len = 1.7;
-      var shaper = ctx.createWaveShaper(), curve = new Float32Array(1024);
-      for (var i = 0; i < 1024; i++) { var x = i / 512 - 1; curve[i] = Math.tanh(x * 6); }
-      shaper.curve = curve;
-      var env = ctx.createGain();
-      env.gain.setValueAtTime(0.0001, t);
-      env.gain.exponentialRampToValueAtTime(0.9, t + 0.02);
-      env.gain.setValueAtTime(0.9, t + len - 0.6);
-      env.gain.exponentialRampToValueAtTime(0.0001, t + len);
-      shaper.connect(env);
-      [[1, 0], [1.5, 7], [2.02, -9], [0.5, 3]].forEach(function (p) {
-        var o = ctx.createOscillator(), lfo = ctx.createOscillator(), depth = ctx.createGain(), g = ctx.createGain();
-        o.type = "sawtooth";
-        o.frequency.setValueAtTime(380 * p[0], t);
-        o.frequency.exponentialRampToValueAtTime(1150 * p[0], t + 0.12);
-        o.frequency.exponentialRampToValueAtTime(820 * p[0], t + len);
-        o.detune.value = p[1];
-        lfo.frequency.value = 22 + Math.random() * 10; depth.gain.value = 55 * p[0];
-        lfo.connect(depth); depth.connect(o.frequency);
-        g.gain.value = p[0] === 0.5 ? 0.35 : 0.22;
-        o.connect(g); g.connect(shaper);
-        o.start(t); lfo.start(t); o.stop(t + len); lfo.stop(t + len); nodes.push(o, lfo);
-      });
-      // noise rasp through two vocal-ish formants
-      var n = ctx.createBuffer(1, ctx.sampleRate * len, ctx.sampleRate), d = n.getChannelData(0);
-      for (var j = 0; j < d.length; j++) d[j] = Math.random() * 2 - 1;
-      var src = ctx.createBufferSource(); src.buffer = n;
-      [1300, 2700].forEach(function (f) {
-        var bp = ctx.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = f; bp.Q.value = 3;
-        var g = ctx.createGain(); g.gain.value = 0.8;
-        src.connect(bp); bp.connect(g); g.connect(env);
-      });
-      src.start(t); nodes.push(src);
-      env.connect(dest);
-      // the hit underneath
-      var o = ctx.createOscillator(), g2 = ctx.createGain();
-      o.frequency.setValueAtTime(120, t); o.frequency.exponentialRampToValueAtTime(28, t + 0.6);
-      g2.gain.setValueAtTime(1, t); g2.gain.exponentialRampToValueAtTime(0.0001, t + 0.9);
-      o.connect(g2); g2.connect(dest); o.start(t); o.stop(t + 1); nodes.push(o);
-    }
-
-    /* ---- Choreography ---- */
-    function lure() {
-      if (!winApi.hidden()) return stop();
-      phase = "lure";
+    function ensure() {
+      if (el) return;
       el = document.createElement("div");
-      el.className = "scare" + (reduced.matches ? " calm" : "");
-      el.innerHTML = '<div class="scare-bait"><p class="sb-head">\u2605 achievement unlocked: <b>you found the hidden desktop</b></p>' +
-        '<p class="sb-line">decrypting a secret message from Makhate\u2026</p><pre class="sb-bar"></pre><p class="sb-hint"></p></div>' +
-        '<div class="scare-eyes"><i></i><i></i></div>' +
-        '<div class="scare-stage">' + FACE + '</div><div class="scare-flash"></div><pre class="scare-log"></pre>';
-      document.body.appendChild(el);
-      // Trying to escape the dark (or claim the "reward") only brings it sooner.
-      el.addEventListener("click", strike);
-      document.addEventListener("keydown", onKey, true);
-      requestAnimationFrame(function () { el.classList.add("dark"); });
-      var ctx = Sound.audio(), dest = ctx && out(ctx);
-      if (dest) drone(ctx, dest, 9);
+      el.className = "wallpaper";
+      el.setAttribute("aria-hidden", "true");
+      el.innerHTML = '<div class="eyes"><span class="eye"><i></i></span><span class="eye"><i></i></span></div>';
+      document.body.insertBefore(el, document.body.firstChild);
+      eyes = el.querySelector(".eyes");
+      pupils = [].slice.call(el.querySelectorAll(".eye i"));
+      document.addEventListener("pointermove", look);
+    }
 
-      // The hook: a fake reward that crawls towards 100% and never gets there.
-      var bar = el.querySelector(".sb-bar"), hint = el.querySelector(".sb-hint"), line = el.querySelector(".sb-line");
-      function draw(pct) {
-        var n = Math.round(pct / 100 * 30);
-        bar.textContent = "[" + repeat("\u2588", n) + repeat("\u2591", 30 - n) + "] " + lpad(pct, 3) + "%";
+    function look(e) {
+      if (!visible) return;
+      pupils.forEach(function (p) {
+        var r = p.parentNode.getBoundingClientRect();
+        var dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+        var d = Math.sqrt(dx * dx + dy * dy) || 1, k = Math.min(1, d / 400);
+        p.style.transform = "translate(" + (dx / d * k * r.width * 0.22).toFixed(1) + "px," +
+          (dy / d * k * r.height * 0.12).toFixed(1) + "px)";
+      });
+    }
+
+    function blink() {
+      if (!visible) return;
+      eyes.classList.add("shut");
+      setTimeout(function () { eyes.classList.remove("shut"); }, 140);
+      // Now and then a quick double blink.
+      if (Math.random() < 0.25) {
+        setTimeout(function () { eyes.classList.add("shut"); }, 320);
+        setTimeout(function () { eyes.classList.remove("shut"); }, 460);
       }
-      draw(0);
-      later(function () { el.classList.add("bait"); }, 600);
-      var steps = [3, 9, 14, 22, 31, 38, 41, 52, 60, 64, 71, 78, 83, 88, 91, 94, 96, 97];
-      steps.forEach(function (pct, i) { later(function () { draw(pct); }, 900 + i * 210 + (pct > 90 ? (pct - 90) * 60 : 0)); });
-      later(function () {
-        line.textContent = "message decrypted.";
-        hint.innerHTML = "press any key to read it<span class=\"sb-cur\"></span>";
-      }, 5000);
-      later(function () {
-        el.classList.add("rot");
-        line.textContent = "too slow.";
-        hint.textContent = "it already read you.";
-      }, 7000);
-      later(function () { el.classList.remove("bait"); el.classList.add("watching"); }, 7600);
-      later(strike, 9400);
-    }
-    function onKey(e) { if (phase === "lure") { e.preventDefault(); strike(); } else if (phase === "strike") e.preventDefault(); }
-    function strike() {
-      if (phase !== "lure") return;
-      phase = "strike";
-      timers.forEach(clearTimeout); timers = [];
-      el.classList.remove("watching", "bait");
-      el.classList.add("strike");
-      var ctx = Sound.audio(), dest = ctx && out(ctx);
-      if (dest) scream(ctx, dest);
-      if (navigator.vibrate) navigator.vibrate([300, 60, 500]);
-      later(function () {
-        el.classList.add("glitch");
-        el.querySelector(".scare-log").textContent = "[  666.000000] " + LINES[Math.floor(Math.random() * LINES.length)];
-      }, 1500);
-      later(function () { el.classList.add("leave"); }, 3300);
-      later(stop, 4300);
-    }
-    function stop() {
-      timers.forEach(clearTimeout); timers = [];
-      nodes.forEach(function (n) { try { n.stop ? n.stop() : n.disconnect(); } catch (e) { /* already stopped */ } });
-      nodes = [];
-      document.removeEventListener("keydown", onKey, true);
-      if (el) el.remove();
-      el = null; running = false; phase = "";
+      blinkT = setTimeout(blink, 1800 + Math.random() * 4200);
     }
 
-    function enabled() { return store.get("scare", true); }
-    function fire() {
-      if (running) return;
-      running = true;
-      Sound.audio(); // unlock audio while we still have the click
-      later(lure, 1200);
+    function show() {
+      ensure();
+      visible = true;
+      el.classList.add("on");
+      clearTimeout(blinkT);
+      blinkT = setTimeout(blink, 1500);
     }
-    function maybe() {
-      if (!enabled() || running) return;
-      var seen = false;
-      try { seen = sessionStorage.getItem("kg.scared") === "1"; sessionStorage.setItem("kg.scared", "1"); } catch (e) { /* private mode */ }
-      if (!seen || Math.random() < 1 / 3) fire();
+    function hide() {
+      visible = false;
+      if (el) el.classList.remove("on");
+      clearTimeout(blinkT);
     }
-    return { maybe: maybe, fire: fire, enabled: enabled, cancel: stop };
+    return { show: show, hide: hide };
   })();
 
   /* ---------- Live prompt ---------- */
