@@ -1895,8 +1895,8 @@
 
   /* ---------- Desktop wallpaper: eyes in the dark ----------
      Only shown while the terminal is minimised; the rest of the time the
-     desktop stays plain black. Two red eyes blink at random and their
-     pupils follow the pointer. */
+     desktop stays plain black. A lion's amber eyes watch from the dark:
+     they blink at random and the irises follow the pointer. */
   var Wallpaper = (function () {
     var el = null, eyes = null, pupils = [], blinkT = 0, visible = false;
 
@@ -1905,22 +1905,33 @@
       el = document.createElement("div");
       el.className = "wallpaper";
       el.setAttribute("aria-hidden", "true");
-      el.innerHTML = '<div class="eyes"><span class="eye"><i></i></span><span class="eye"><i></i></span></div>';
+      var eye = '<span class="eye"><span class="ball"><span class="lid"><i class="iris"><b></b><u></u></i></span></span></span>';
+      el.innerHTML = '<div class="eyes">' + eye + eye + '</div>';
       document.body.insertBefore(el, document.body.firstChild);
       eyes = el.querySelector(".eyes");
-      pupils = [].slice.call(el.querySelectorAll(".eye i"));
+      pupils = [].slice.call(el.querySelectorAll(".eye .iris"));
       document.addEventListener("pointermove", look);
+      document.documentElement.addEventListener("pointerleave", lookAhead);
     }
 
+    // The irises roll towards the pointer in every direction. The offset grows
+    // with how far across the screen the pointer is, and is kept inside an
+    // ellipse so the iris never slides out of the eye.
     function look(e) {
       if (!visible) return;
+      var halfW = window.innerWidth / 2, halfH = window.innerHeight / 2;
       pupils.forEach(function (p) {
         var r = p.parentNode.getBoundingClientRect();
-        var dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
-        var d = Math.sqrt(dx * dx + dy * dy) || 1, k = Math.min(1, d / 400);
-        p.style.transform = "translate(" + (dx / d * k * r.width * 0.22).toFixed(1) + "px," +
-          (dy / d * k * r.height * 0.12).toFixed(1) + "px)";
+        var nx = (e.clientX - (r.left + r.width / 2)) / halfW;
+        var ny = (e.clientY - (r.top + r.height / 2)) / halfH;
+        var len = Math.sqrt(nx * nx + ny * ny);
+        if (len > 1) { nx /= len; ny /= len; }
+        p.style.transform = "translate(" + (nx * r.width * 0.24).toFixed(1) + "px," +
+          (ny * r.height * 0.34).toFixed(1) + "px)";
       });
+    }
+    function lookAhead() {
+      pupils.forEach(function (p) { p.style.transform = ""; });
     }
 
     function blink() {

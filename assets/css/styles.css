@@ -491,29 +491,58 @@ body.dragging .terminal { transition: none; }
 .dock-app svg { width: 100%; height: 100%; }
 .dock-dot { position: absolute; left: 50%; bottom: -3px; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: var(--ub-accent); opacity: 0; }
 .dock.running .dock-dot { opacity: 1; }
-/* Eyes in the dark: only while the terminal is minimised */
+/* Lion eyes in the dark: only while the terminal is minimised */
 .wallpaper {
   position: fixed; top: 28px; left: 0; right: 0; bottom: 0; z-index: 0;
   display: grid; place-items: center; pointer-events: none;
   opacity: 0; visibility: hidden; transition: opacity .5s ease, visibility 0s linear .5s;
 }
 .wallpaper.on { opacity: 1; visibility: visible; transition: opacity 2.5s ease .4s, visibility 0s; }
-.eyes { display: flex; gap: clamp(60px, 11vw, 170px); margin-top: -6vh; animation: eyes-drift 9s ease-in-out infinite; }
+.eyes {
+  position: relative; height: min(86vh - 28px, 88vw * 420 / 400); aspect-ratio: 400 / 420;
+  animation: eyes-drift 9s ease-in-out infinite;
+}
+/* Lion eyes: almond shape dipping toward the nose, dark rim, amber iris, round pupil */
 .eye {
-  position: relative; width: clamp(70px, 9vw, 130px); aspect-ratio: 2.2 / 1; overflow: hidden;
-  border-radius: 100% 0; /* almond */
-  background: radial-gradient(closest-side, #ff3b1f 0%, #c40d0d 55%, #4a0000 100%);
-  box-shadow: 0 0 18px 4px rgb(255 30 10 / .55), 0 0 70px 18px rgb(200 0 0 / .35);
-  transition: transform .09s ease-in;
-  animation: eyes-glow 3.2s ease-in-out infinite;
+  position: absolute; left: 23.5%; top: 43.3%; width: 23%; aspect-ratio: 2 / 1;
+  filter: drop-shadow(0 0 22px rgb(255 170 40 / .35)) drop-shadow(0 0 60px rgb(230 120 20 / .25));
+  animation: eyes-glow 4s ease-in-out infinite;
 }
-.eye + .eye { border-radius: 0 100%; }
-.eye i {
-  position: absolute; left: 43%; top: 6%; width: 14%; height: 88%; border-radius: 50%; background: #090000;
-  box-shadow: 0 0 6px 2px rgb(0 0 0 / .6); transition: transform .25s ease-out;
+.ball {
+  position: absolute; inset: 0; background: #050200;
+  clip-path: polygon(0.0% 43.0%, 4.2% 32.7%, 8.3% 26.0%, 12.5% 20.4%, 16.7% 15.6%, 20.8% 11.5%, 25.0% 7.9%, 29.2% 5.1%, 33.3% 2.8%, 37.5% 1.1%, 41.7% 0.1%, 45.8% -0.3%, 50.0% 0.0%, 54.2% 0.9%, 58.3% 2.4%, 62.5% 4.6%, 66.7% 7.4%, 70.8% 10.9%, 75.0% 14.9%, 79.2% 19.6%, 83.3% 24.9%, 87.5% 30.9%, 91.7% 37.7%, 95.8% 45.6%, 100.0% 57.0%, 95.8% 62.2%, 91.7% 66.9%, 87.5% 71.3%, 83.3% 75.4%, 79.2% 79.0%, 75.0% 82.3%, 70.8% 85.0%, 66.7% 87.2%, 62.5% 88.9%, 58.3% 89.9%, 54.2% 90.3%, 50.0% 90.0%, 45.8% 89.1%, 41.7% 87.5%, 37.5% 85.4%, 33.3% 82.6%, 29.2% 79.2%, 25.0% 75.3%, 20.8% 70.9%, 16.7% 66.0%, 12.5% 60.8%, 8.3% 55.2%, 4.2% 49.4%);
+  transition: transform .09s ease-in; transform-origin: 50% 40%;
 }
-.eyes.shut .eye { transform: scaleY(.04); }
-@keyframes eyes-glow { 50% { filter: brightness(1.25); } }
+.eye + .eye { left: 53.5%; }
+.eye + .eye .ball { clip-path: polygon(100.0% 43.0%, 95.8% 32.7%, 91.7% 26.0%, 87.5% 20.4%, 83.3% 15.6%, 79.2% 11.5%, 75.0% 7.9%, 70.8% 5.1%, 66.7% 2.8%, 62.5% 1.1%, 58.3% 0.1%, 54.2% -0.3%, 50.0% 0.0%, 45.8% 0.9%, 41.7% 2.4%, 37.5% 4.6%, 33.3% 7.4%, 29.2% 10.9%, 25.0% 14.9%, 20.8% 19.6%, 16.7% 24.9%, 12.5% 30.9%, 8.3% 37.7%, 4.2% 45.6%, 0.0% 57.0%, 4.2% 62.2%, 8.3% 66.9%, 12.5% 71.3%, 16.7% 75.4%, 20.8% 79.0%, 25.0% 82.3%, 29.2% 85.0%, 33.3% 87.2%, 37.5% 88.9%, 41.7% 89.9%, 45.8% 90.3%, 50.0% 90.0%, 54.2% 89.1%, 58.3% 87.5%, 62.5% 85.4%, 66.7% 82.6%, 70.8% 79.2%, 75.0% 75.3%, 79.2% 70.9%, 83.3% 66.0%, 87.5% 60.8%, 91.7% 55.2%, 95.8% 49.4%); }
+.lid {
+  position: absolute; inset: 7% 4%; overflow: hidden; background: #2a1300;
+  clip-path: inherit;
+}
+/* the heavy upper lid that gives the steady, regal look */
+.lid::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(to bottom, rgb(8 3 0 / .95) 0%, rgb(8 3 0 / .5) 24%, rgb(8 3 0 / 0) 44%);
+}
+.iris {
+  position: absolute; left: 50%; top: 50%; width: 52%; aspect-ratio: 1; margin: -26% 0 0 -26%;
+  border-radius: 50%;
+  background:
+    repeating-conic-gradient(from 0deg, rgb(120 60 0 / .18) 0 4deg, rgb(255 230 140 / .1) 4deg 8deg),
+    radial-gradient(circle, #fff0a0 0%, #ffc43d 30%, #f09418 58%, #a85208 80%, #4a1e00 100%);
+  transition: transform .18s ease-out;
+}
+.iris b {
+  position: absolute; left: 50%; top: 50%; width: 38%; aspect-ratio: 1; margin: -19% 0 0 -19%;
+  border-radius: 50%; background: radial-gradient(circle, #000 60%, #1a0a00 100%);
+  box-shadow: 0 0 0 2px rgb(60 25 0 / .6);
+}
+.iris u {
+  position: absolute; left: 22%; top: 22%; width: 22%; aspect-ratio: 1; border-radius: 50%;
+  background: rgb(255 255 245 / .9); box-shadow: 0 0 6px 1px rgb(255 255 230 / .6);
+}
+.eyes.shut .ball { transform: scaleY(.04); }
+@keyframes eyes-glow { 50% { filter: drop-shadow(0 0 28px rgb(255 180 50 / .45)) drop-shadow(0 0 70px rgb(230 120 20 / .3)); } }
 @keyframes eyes-drift { 50% { transform: translate(6px, -4px); } }
 @media (prefers-reduced-motion: reduce) { .eyes, .eye { animation: none; } }
 @keyframes dock-in { from { opacity: 0; transform: translate(-50%, 20px); } }
